@@ -33,6 +33,7 @@ namespace CalDavSynchronizer.Contracts
         public bool ScheduleAgentClient { get; set; }
         public bool SendNoAppointmentNotifications { get; set; }
         public bool OrganizerAsDelegate { get; set; }
+        public string EditableCalendarOwnerEmail { get; set; }
         public bool MapBody { get; set; }
         public bool MapRtfBodyToXAltDesc { get; set; }
         public bool MapXAltDescToRtfBody { get; set; }
@@ -66,6 +67,12 @@ namespace CalDavSynchronizer.Contracts
 
         public EventMappingConfiguration()
         {
+        }
+
+        public bool CanEditDelegatedMeeting(string organizerEmail)
+        {
+            return OrganizerAsDelegate && !string.IsNullOrEmpty(EditableCalendarOwnerEmail) &&
+                string.Equals(EditableCalendarOwnerEmail, organizerEmail, StringComparison.OrdinalIgnoreCase);
         }
 
         public override TResult Accept<TResult>(IMappingConfigurationBaseVisitor<TResult> visitor)
