@@ -58,6 +58,7 @@ namespace CalDavSynchronizer.Implementation.Events
         private const string PR_GLOBAL_OBJECT_ID = "http://schemas.microsoft.com/mapi/id/{6ED8DA90-450B-101B-98DA-00AA003F1305}/00030102";
         private const string PR_CLEAN_GLOBAL_OBJECT_ID = "http://schemas.microsoft.com/mapi/id/{6ED8DA90-450B-101B-98DA-00AA003F1305}/00230102";
         private const string PR_FINVITED = "http://schemas.microsoft.com/mapi/id/{00062002-0000-0000-C000-000000000046}/8229000B";
+        private const string PR_RESPONSE_STATUS = "http://schemas.microsoft.com/mapi/id/{00062002-0000-0000-C000-000000000046}/82180003";
 
         private readonly int _outlookMajorVersion;
 
@@ -196,6 +197,21 @@ namespace CalDavSynchronizer.Implementation.Events
             newTargetCalender.Events.Add(newTargetEvent);
 
             await Map1To2(sourceWrapper.Inner, newTargetEvent, false, startIcalTimeZone, endIcalTimeZone, logger, context);
+
+            var existingOrganizer = existingTargetEvent?.Organizer;
+            if (_configuration.MapAttendees && existingOrganizer?.Value is Uri organizerUri && organizerUri.IsAbsoluteUri &&
+                organizerUri.Scheme == Uri.UriSchemeMailto &&
+                _configuration.CanEditDelegatedMeeting(organizerUri.OriginalString.Substring(s_mailtoSchemaLength)))
+            {
+                foreach (var targetEvent in newTargetCalender.Events)
+                {
+                    targetEvent.Organizer = existingOrganizer.Copy<IOrganizer>();
+                    if (targetEvent.Attendees.Count == 0)
+                    {
+                        targetEvent.Attendees.Add(new Attendee { Value = existingOrganizer.Value, CommonName = existingOrganizer.CommonName });
+                    }
+                }
+            }
 
             for (int i = 0, newSequenceNumber = existingTargetCalender.Events.Count > 0 ? existingTargetCalender.Events.Max(e => e.Sequence) + 1 : 0;
                 i < newTargetCalender.Events.Count;
@@ -2106,7 +2122,9 @@ namespace CalDavSynchronizer.Implementation.Events
                     {
                         Recipient targetRecipient = null;
 
-                        target.MeetingStatus = OlMeetingStatus.olMeetingReceived;
+                        var canEditAsDelegate = source.Status != EventStatus.Cancelled && _configuration.CanEditDelegatedMeeting(sourceOrganizerEmail);
+                        if (!canEditAsDelegate)
+                            target.MeetingStatus = OlMeetingStatus.olMeetingReceived;
 
                         if (!string.IsNullOrEmpty(sourceOrganizerEmail) && !string.IsNullOrEmpty(source.Organizer.CommonName) && source.Organizer.CommonName != sourceOrganizerEmail)
                         {
@@ -2165,6 +2183,8 @@ namespace CalDavSynchronizer.Implementation.Events
                                 }
                             }
                         }
+                        if (canEditAsDelegate)
+                            EnableDelegatedMeetingEditing(target);
                     }
                     else if (target.Recipients.Count > 0)
                     {
@@ -2225,6 +2245,16 @@ namespace CalDavSynchronizer.Implementation.Events
             finally
             {
                 recipientsToDispose.ToSafeEnumerable().ToArray();
+            }
+        }
+
+        public static void EnableDelegatedMeetingEditing(AppointmentItem appointment)
+        {
+            appointment.MeetingStatus = OlMeetingStatus.olMeeting;
+            if (appointment.ResponseStatus != OlResponseStatus.olResponseOrganized)
+            {
+                using (var accessor = GenericComObjectWrapper.Create(appointment.PropertyAccessor))
+                    accessor.Inner.SetProperty(PR_RESPONSE_STATUS, (int)OlResponseStatus.olResponseOrganized);
             }
         }
 

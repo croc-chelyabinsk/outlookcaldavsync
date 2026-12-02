@@ -53,6 +53,7 @@ namespace CalDavSynchronizer.Ui.Options.Models
         private bool _scheduleAgentClient;
         private bool _sendNoAppointmentNotifications;
         private bool _organizerAsDelegate;
+        private string _editableCalendarOwnerEmail;
         private bool _doOneTimeSetCategoryColor;
         private bool _cleanupDuplicateEvents;
         private bool _mapEventColorToCategory;
@@ -305,6 +306,7 @@ namespace CalDavSynchronizer.Ui.Options.Models
             _scheduleAgentClient = mappingConfiguration.ScheduleAgentClient;
             _sendNoAppointmentNotifications = mappingConfiguration.SendNoAppointmentNotifications;
             _organizerAsDelegate = mappingConfiguration.OrganizerAsDelegate;
+            _editableCalendarOwnerEmail = mappingConfiguration.EditableCalendarOwnerEmail;
             _cleanupDuplicateEvents = mappingConfiguration.CleanupDuplicateEvents;
             _mapEventColorToCategory = mappingConfiguration.MapEventColorToCategory;
             _mapCustomProperties = mappingConfiguration.MapCustomProperties;
@@ -348,6 +350,7 @@ namespace CalDavSynchronizer.Ui.Options.Models
                 ScheduleAgentClient = _scheduleAgentClient,
                 SendNoAppointmentNotifications = _sendNoAppointmentNotifications,
                 OrganizerAsDelegate = _organizerAsDelegate,
+                EditableCalendarOwnerEmail = _editableCalendarOwnerEmail,
                 CleanupDuplicateEvents = _cleanupDuplicateEvents,
                 MapEventColorToCategory = _mapEventColorToCategory,
                 MapCustomProperties = _mapCustomProperties,
