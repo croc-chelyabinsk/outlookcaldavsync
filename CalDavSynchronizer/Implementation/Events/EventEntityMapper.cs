@@ -230,15 +230,24 @@ namespace CalDavSynchronizer.Implementation.Events
                     targetEvent.Location = string.Empty;
                 if (_configuration.MapBody && string.IsNullOrWhiteSpace(targetEvent.Description))
                 {
-                    var useLineBreak = isEditableDelegatedMeeting && !targetEvent.Properties.ContainsKey("X-ALT-DESC") &&
-                        !string.IsNullOrWhiteSpace(GetPreviousDescription(targetEvent.RecurrenceID, existingTargetCalender, existingTargetEvent));
-                    targetEvent.Description = useLineBreak
-                        ? "\r\n"
-                        : string.Empty;
+                    targetEvent.Description = GetClearedDescription(targetEvent, existingTargetCalender, existingTargetEvent, isEditableDelegatedMeeting);
                 }
             }
 
             return newTargetCalender;
+        }
+
+        private string GetClearedDescription(IEvent targetEvent, IICalendar calendar, IEvent master, bool isEditableDelegatedMeeting)
+        {
+            var useLineBreak = _configuration.UseLineBreakForClearedDescription;
+            if ((!useLineBreak && !isEditableDelegatedMeeting) || targetEvent.Properties.ContainsKey("X-ALT-DESC"))
+                return string.Empty;
+
+            var previousDescription = GetPreviousDescription(targetEvent.RecurrenceID, calendar, master);
+            if (!string.IsNullOrWhiteSpace(previousDescription))
+                return "\r\n";
+
+            return useLineBreak ? previousDescription ?? string.Empty : string.Empty;
         }
 
         private static string GetPreviousDescription(IDateTime recurrenceId, IICalendar calendar, IEvent master)
@@ -2029,7 +2038,9 @@ namespace CalDavSynchronizer.Implementation.Events
         {
             if (_configuration.MapBody)
             {
-                target.Body = !string.IsNullOrEmpty(_configuration.EditableCalendarOwnerEmail) && string.IsNullOrWhiteSpace(source.Description)
+                var normalizeEmptyDescription = _configuration.UseLineBreakForClearedDescription ||
+                    !string.IsNullOrEmpty(_configuration.EditableCalendarOwnerEmail);
+                target.Body = normalizeEmptyDescription && string.IsNullOrWhiteSpace(source.Description)
                     ? string.Empty
                     : source.Description;
 

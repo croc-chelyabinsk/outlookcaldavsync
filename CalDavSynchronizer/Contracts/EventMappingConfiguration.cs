@@ -35,6 +35,7 @@ namespace CalDavSynchronizer.Contracts
         public bool OrganizerAsDelegate { get; set; }
         public string EditableCalendarOwnerEmail { get; set; }
         public bool MapBody { get; set; }
+        public bool UseLineBreakForClearedDescription { get; set; }
         public bool MapRtfBodyToXAltDesc { get; set; }
         public bool MapXAltDescToRtfBody { get; set; }
         public bool CreateEventsInUTC { get; set; }
