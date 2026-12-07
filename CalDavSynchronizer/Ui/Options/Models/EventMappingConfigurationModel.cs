@@ -43,6 +43,7 @@ namespace CalDavSynchronizer.Ui.Options.Models
         private bool _invertEventCategoryFilter;
         private bool _mapAttendees;
         private bool _mapBody;
+        private bool _useLineBreakForClearedDescription;
         private bool _mapRtfBodyToXAltDesc;
         private bool _mapXAltDescToRtfBody;
         private bool _mapClassConfidentialToSensitivityPrivate;
@@ -296,6 +297,7 @@ namespace CalDavSynchronizer.Ui.Options.Models
             _invertEventCategoryFilter = mappingConfiguration.InvertEventCategoryFilter;
             _mapAttendees = mappingConfiguration.MapAttendees;
             _mapBody = mappingConfiguration.MapBody;
+            _useLineBreakForClearedDescription = mappingConfiguration.UseLineBreakForClearedDescription;
             _mapRtfBodyToXAltDesc = mappingConfiguration.MapRtfBodyToXAltDesc;
             _mapXAltDescToRtfBody = mappingConfiguration.MapXAltDescToRtfBody;
             _mapClassConfidentialToSensitivityPrivate = mappingConfiguration.MapClassConfidentialToSensitivityPrivate;
@@ -340,6 +342,7 @@ namespace CalDavSynchronizer.Ui.Options.Models
                 InvertEventCategoryFilter = _invertEventCategoryFilter,
                 MapAttendees = _mapAttendees,
                 MapBody = _mapBody,
+                UseLineBreakForClearedDescription = _useLineBreakForClearedDescription,
                 MapRtfBodyToXAltDesc = _mapRtfBodyToXAltDesc,
                 MapXAltDescToRtfBody = _mapXAltDescToRtfBody,
                 MapClassConfidentialToSensitivityPrivate = _mapClassConfidentialToSensitivityPrivate,
